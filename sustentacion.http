@@ -1,0 +1,60 @@
+### 1. Prueba 401 Unauthorized (Sin Token) + Validacion CORS
+GET http://localhost:8080/api/sitios
+Origin: http://localhost:8100
+
+### 2. Login ADMIN (Obtener JWT con ROLE_ADMIN)
+# @name loginAdmin
+POST http://localhost:8080/api/authenticate
+Content-Type: application/json
+
+{
+  "username": "admin",
+  "password": "admin"
+}
+
+### 3. Login USER (Obtener JWT con ROLE_USER)
+# @name loginUser
+POST http://localhost:8080/api/authenticate
+Content-Type: application/json
+
+{
+  "username": "user",
+  "password": "user"
+}
+
+### 4. Prueba 403 Forbidden (Usuario estandar en ruta exclusiva de ADMIN)
+GET http://localhost:8080/api/admin/users
+Authorization: Bearer {{loginUser.response.body.id_token}}
+
+### 5. Prueba 200 OK (Administrador en ruta ADMIN)
+GET http://localhost:8080/api/admin/users
+Authorization: Bearer {{loginAdmin.response.body.id_token}}
+
+### 6. Prueba 200 OK (Listar Sitios reales con JWT)
+GET http://localhost:8080/api/sitios
+Authorization: Bearer {{loginAdmin.response.body.id_token}}
+
+### 7. Prueba 201 Created (Crear nuevo Sitio en PostgreSQL)
+POST http://localhost:8080/api/sitios
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.id_token}}
+
+{
+  "nombreSitio": "Sucursal Sustentacion",
+  "tipoSitio": "Punto de Venta",
+  "direccion": "Calle 10 # 5-20, Madrid"
+}
+
+### 8. Prueba 400 Bad Request (Error de validacion al enviar ID en creacion)
+POST http://localhost:8080/api/sitios
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.id_token}}
+
+{
+  "id": 1,
+  "nombreSitio": "Sitio Invalido"
+}
+
+### 9. Prueba 404 Not Found (Consultar ID inexistente)
+GET http://localhost:8080/api/sitios/99999
+Authorization: Bearer {{loginAdmin.response.body.id_token}}
